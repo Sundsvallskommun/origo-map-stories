@@ -72,6 +72,8 @@ plugin/                         files for the Origo site's plugins/ folder
     button-icon.png             neutral fallback button icon
     corner-logo.png             neutral fallback corner logo
     header.png                  neutral fallback panel header image
+  user-guide/                   the user guide (Swedish) as static HTML, opened by the
+    index.html, *.html, img/    admin's "?" button (option userGuideUrl)
 
 editor/                         the stand-alone GeoJSON editor (served next to index.html)
   editor.html
@@ -114,7 +116,8 @@ deployment/
 ```
 
 Required entries (checked by `release:verify`): `VERSION`, `BUILD_SHA`,
-`SHA256SUMS`, all `plugin/` files, the three `editor/` files, every `server/`
+`SHA256SUMS`, all `plugin/` files listed above (of the user guide,
+`plugin/user-guide/index.html`), the three `editor/` files, every `server/`
 file listed above (at least one migration), `examples/minimal-map/index.html`
 and `index.json`, `docs/configuration.md`, `docs/deployment.md`,
 `docs/release-layout.md`, `docs/upgrading-from-structuremaphelper.md`, and the
@@ -161,6 +164,7 @@ three `deployment/container/` files other than the README.
 | `plugin/structure-map-helper.css` | `build/css/structure-map-helper.css` (`npm run build`) |
 | `plugin/gor-sa-har.json` | `public/gor-sa-har.json` |
 | `plugin/img/*` | `public/img/*` |
+| `plugin/user-guide/*` | `build/user-guide/*`, built from `docs/user-guide/` (`npm run build-user-guide`, part of `npm run build`) |
 | `editor/editor.html` | `public/editor.html` |
 | `editor/editor.js` | `build/editor/editor.js` (`npm run build-editor`) |
 | `editor/editor-config.example.json` | `examples/minimal-map/editor-config.json` |

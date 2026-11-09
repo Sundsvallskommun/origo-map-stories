@@ -2,8 +2,9 @@
 
 An Origo Map Stories installation has three parts:
 
-1. **The plugin**: `origo-map-stories.min.js` and `.min.css`, plus `img/` and
-   `gor-sa-har.json`, in the Origo site's `plugins/` folder.
+1. **The plugin**: `origo-map-stories.min.js` and `.min.css`, plus `img/`,
+   `gor-sa-har.json` and the user guide `user-guide/`, in the Origo site's
+   `plugins/` folder.
 2. **The map editor**: `editor.html`, `editor.js` and `editor-config.json`,
    served next to the map page (or where `editorUrl`/`basePath` points).
 3. **The content API**: the Node.js server in `content_server_node/`, which
@@ -135,7 +136,8 @@ Treat the existing installation as someone else's system:
 └── origo-map-stories/            the plugin folder (plugin/* from the zip)
     ├── origo-map-stories.min.js, origo-map-stories.min.css
     ├── gor-sa-har.json
-    └── img/
+    ├── img/
+    └── user-guide/
 ```
 
 `deployment/examples/existing-origo/` contains the `index.html` and
@@ -329,6 +331,7 @@ correct folder):
 | The plugin script response has `Cache-Control: no-cache` | The proxy rule for the plugin folder is not active |
 | `GET <base>/` and `<base>/editor.html` return 200 | Web server or proxy broken, editor not deployed |
 | `GET <plugin folder>/gor-sa-har.json` returns 200 | Help text missing |
+| `GET <plugin folder>/user-guide/index.html` returns 200 | User guide missing (the admin's **?** button leads nowhere) |
 
 ```bash
 curl -fsS https://maps.example.org/maps/stories/api/version

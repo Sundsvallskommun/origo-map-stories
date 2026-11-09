@@ -51,6 +51,7 @@ const REQUIRED = [
   'plugin/structure-map-helper.min.js', 'plugin/structure-map-helper.css',
   'plugin/gor-sa-har.json',
   'plugin/img/button-icon.png', 'plugin/img/corner-logo.png', 'plugin/img/header.png',
+  'plugin/user-guide/index.html',
   'editor/editor.html', 'editor/editor.js', 'editor/editor-config.example.json',
   'server/Dockerfile', 'server/package.json', 'server/package-lock.json', 'server/BUILD_SHA',
   ...SERVER_SOURCES.map(p => `server/${p}`),
@@ -156,6 +157,9 @@ function collectEntries(version, sha) {
   add('plugin/structure-map-helper.css', 'build/css/structure-map-helper.css');
   add('plugin/gor-sa-har.json', 'public/gor-sa-har.json');
   for (const file of walk('public/img')) add(`plugin/img/${path.posix.basename(file)}`, file);
+  // The user guide as HTML (npm run build-user-guide, part of npm run build).
+  if (!fs.existsSync(path.join(ROOT, 'build/user-guide/index.html'))) missing.push('build/user-guide/index.html');
+  for (const file of walk('build/user-guide')) add(file.replace(/^build\//, 'plugin/'), file);
 
   // editor/
   add('editor/editor.html', 'public/editor.html');

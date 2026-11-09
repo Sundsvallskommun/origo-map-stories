@@ -48,6 +48,8 @@ public sealed class TestServer : IDisposable
         RequireFile(Path.Combine(js, "structure-map-helper.min.js"), "Run 'npm run build' in the repository first.");
         RequireFile(Path.Combine(css, "structure-map-helper.css"), "Run 'npm run build' in the repository first.");
         RequireFile(Path.Combine(editor, "editor.js"), "Run 'npm run build-editor' in the repository first.");
+        var userGuide = Path.Combine(repo, "build", "user-guide");
+        RequireFile(Path.Combine(userGuide, "index.html"), "Run 'npm run build' in the repository first.");
 
         if (Directory.Exists(SiteDir)) Directory.Delete(SiteDir, recursive: true);
         CopyDirectory(origoBuild, SiteDir);
@@ -72,6 +74,7 @@ public sealed class TestServer : IDisposable
         File.Copy(Path.Combine(css, "structure-map-helper.css"), Path.Combine(plugins, "structure-map-helper.css"), true);
         File.Copy(Path.Combine(repo, "public", "gor-sa-har.json"), Path.Combine(plugins, "gor-sa-har.json"), true);
         CopyDirectory(Path.Combine(repo, "public", "img"), Path.Combine(plugins, "img"));
+        CopyDirectory(userGuide, Path.Combine(plugins, "user-guide"));
     }
 
     /// <summary>

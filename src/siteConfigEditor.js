@@ -3,7 +3,7 @@ import {
 } from './contentApi';
 import { openAdminLoginModal } from './adminMode';
 import { getApiBase } from './apiBase';
-import { getFallbackMenus } from './config';
+import { getFallbackMenus, getOptions } from './config';
 import { LEGACY_DOM } from './compat';
 
 function apiUrl(path) {
@@ -212,6 +212,9 @@ function openSiteConfigEditor({ currentConfig, catalogLayers, onSave, onClose })
 
   let statusTimeout = null;
 
+  // The user guide (option userGuideUrl); false hides the "Manual" tab.
+  const userGuideUrl = getOptions().userGuideUrl || null;
+
   // ─── Build overlay DOM ──────────────────────────────────────────────────────
   const overlay = document.createElement('div');
   overlay.className = 'o-cfg-overlay';
@@ -231,6 +234,7 @@ function openSiteConfigEditor({ currentConfig, catalogLayers, onSave, onClose })
             <button class="o-cfg-tab-btn is-active" type="button" data-tab="menyer">Menyer</button>
             <button class="o-cfg-tab-btn" type="button" data-tab="profil">Grafisk profil</button>
             <button class="o-cfg-tab-btn" type="button" data-tab="versioner">Versionshistorik</button>
+            ${userGuideUrl ? '<button class="o-cfg-tab-btn" type="button" data-tab="manual">Manual</button>' : ''}
           </div>
 
           <div class="o-cfg-tabpanel" data-tabpanel="menyer">
@@ -310,6 +314,14 @@ function openSiteConfigEditor({ currentConfig, catalogLayers, onSave, onClose })
             </section>
           </div>
 
+          ${userGuideUrl ? `
+          <div class="o-cfg-tabpanel" data-tabpanel="manual" hidden>
+            <section class="o-cfg-section o-cfg-manual">
+              <a class="o-cfg-manual-link" id="o-cfg-manual-link" href="${escHtml(userGuideUrl)}" target="_blank" rel="noopener">Öppna manualen i ny flik ↗</a>
+              <iframe class="o-cfg-manual-frame" id="o-cfg-manual-frame" title="Användarhandbok"></iframe>
+            </section>
+          </div>` : ''}
+
         </div>
       </div>
 
@@ -357,10 +369,17 @@ function openSiteConfigEditor({ currentConfig, catalogLayers, onSave, onClose })
       overlay.querySelectorAll('.o-cfg-tabpanel').forEach(panel => {
         panel.hidden = panel.getAttribute('data-tabpanel') !== tab;
       });
-      // Version actions take effect immediately; there is nothing to save.
-      $id('o-cfg-save-btn').hidden = tab === 'versioner';
-      $id('o-cfg-save-close-btn').hidden = tab === 'versioner';
+      // Version actions take effect immediately and the manual is read-only;
+      // there is nothing to save on those tabs.
+      const nothingToSave = tab === 'versioner' || tab === 'manual';
+      $id('o-cfg-save-btn').hidden = nothingToSave;
+      $id('o-cfg-save-close-btn').hidden = nothingToSave;
       if (tab === 'versioner') renderVersions();
+      // Loaded on first visit, so opening the editor doesn't fetch the guide.
+      if (tab === 'manual') {
+        const frame = $id('o-cfg-manual-frame');
+        if (!frame.getAttribute('src')) frame.setAttribute('src', userGuideUrl);
+      }
     });
   });
 

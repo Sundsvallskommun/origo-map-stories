@@ -7,9 +7,6 @@ links from the text to objects and views on the map, and a map editor for
 drawing the item's own map content. Everything is edited in the browser by an
 administrator and stored, fully versioned, in PostgreSQL/PostGIS.
 
-Origo Map Stories was previously released under another name. Existing
-installations keep working after an upgrade; see the
-[upgrade guide](docs/upgrading-from-structuremaphelper.md).
 
 ## Features
 
@@ -73,6 +70,7 @@ Open <http://localhost:9966/> for the public map and
 
 | Document | Contents |
 |---|---|
+| [docs/user-guide/](docs/user-guide/README.md) | User guide for readers and editors (Swedish), also opened by the admin's **?** button |
 | [docs/configuration.md](docs/configuration.md) | Plugin options, API base resolution, site configuration, editor configuration, theming, server environment variables |
 | [docs/deployment.md](docs/deployment.md) | Standalone and existing-Origo deployments, reverse proxy, CSP, database, backup, smoke checks |
 | [docs/instances.md](docs/instances.md) | Setting up an installation repository that pins a product release |

@@ -71,6 +71,7 @@ and talks to a content API in the same folder as the map page.
 | `contentLayers` | array | `[]` | Titles and styles for content layers, by layer name (see below). |
 | `defaultMenus` | array | `[]` | Menus shown when the site configuration has no menus (see [Menus](#menus)). |
 | `helpUrl` | string | the product README | Link in the "Gör så här" help text shown when the content API cannot be reached. |
+| `userGuideUrl` | string or `false` | `user-guide/index.html` next to the plugin script | The user guide opened by the **?** button that logged-in administrators see in the layer panel, and shown in the **Manual** tab of *Sajtkonfiguration*. The default is the guide shipped with this release, so it matches the installed version and works offline. Set another URL for an installation's own guide, or `false` to hide the button. |
 | `buttonText` | string | `Kartinnehåll` | Tooltip and alt text of the plugin's map button. |
 
 Images uploaded by an administrator in the site configuration always take

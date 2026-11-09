@@ -508,7 +508,8 @@
 }
 
 // ── Layer panel settings button ──────────────────────────────────────────────
-.o-lp-settings-btn {
+.o-lp-settings-btn,
+.o-lp-help-btn {
   position: absolute;
   bottom: 10px;
   right: 10px;
@@ -529,6 +530,14 @@
   &:hover { background: #fff; }
   &:focus-visible { outline: 2px solid var(--oms-primary); outline-offset: 1px; }
 }
+
+// The user guide button sits left of the cogwheel, or in its place when the
+// cogwheel is hidden (e.g. during an outage).
+.o-lp-help-btn {
+  font-weight: 700;
+  text-decoration: none;
+}
+.o-lp-settings-btn ~ .o-lp-help-btn { right: 44px; }
 
 // ── Site config editor overlay ───────────────────────────────────────────────
 .o-cfg-overlay {
@@ -804,6 +813,26 @@
 // Versions tab
 .o-cfg-versions-intro {
   margin: 0 0 12px;
+}
+
+.o-cfg-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.o-cfg-manual-link {
+  align-self: flex-end;
+  font-size: 13px;
+  color: var(--oms-primary);
+}
+
+.o-cfg-manual-frame {
+  width: 100%;
+  height: 60vh;
+  border: 1px solid var(--oms-border);
+  border-radius: 4px;
+  background: #fff;
 }
 
 .o-cfg-versions-actions {

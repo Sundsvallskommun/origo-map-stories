@@ -8,6 +8,8 @@
 
 const DEFAULT_HELP_URL = 'https://github.com/Sundsvallskommun/origo-map-stories#readme';
 const DEFAULT_BUTTON_TEXT = 'Kartinnehåll';
+// The user guide built by scripts/build-user-guide.js, shipped in plugin/user-guide/.
+const USER_GUIDE_FILE = 'user-guide/index.html';
 // Label of the menu generated from the catalog when no menus are configured.
 const GENERATED_MENU_LABEL = 'Innehåll';
 
@@ -52,6 +54,11 @@ function resolveOptions(raw) {
     contentLayers: Array.isArray(input.contentLayers) ? input.contentLayers.filter(l => l && l.name) : [],
     defaultMenus: Array.isArray(input.defaultMenus) ? input.defaultMenus : [],
     helpUrl: nonEmptyString(input.helpUrl) || DEFAULT_HELP_URL,
+    // The user guide opened by the admin's "?" button: the guide shipped next
+    // to the plugin script, another URL, or false for no button.
+    userGuideUrl: input.userGuideUrl === false
+      ? null
+      : nonEmptyString(input.userGuideUrl) || pluginFileUrl(USER_GUIDE_FILE),
     buttonText: nonEmptyString(input.buttonText) || DEFAULT_BUTTON_TEXT
   };
 }

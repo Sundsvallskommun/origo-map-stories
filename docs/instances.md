@@ -26,6 +26,7 @@ The release zip and this repository contain a template in
 
 ```
 README.md                          what the installation is, owners, quick reference
+CHECKLIST.md                       every setting and step an installation must decide, to tick off
 product.version                    PRODUCT_VERSION=v1.0.0, PRODUCT_SHA256=<sha256 of the zip>
 .gitignore                         *.env (except *.env.example), .product/, _incoming/
 .gitattributes                     *.sh with LF line endings
@@ -58,6 +59,8 @@ Steps:
    you add should read `product.version` and `environments/<env>/instance.env`,
    install only from the verified `.product/<version>/` folder, and run the
    smoke checks in [deployment.md](deployment.md#smoke-checks-after-a-deploy).
+6. Work through `CHECKLIST.md` and keep it in the repository, ticked off, as
+   the record of what was decided.
 
 ## Pinning and fetching a release
 

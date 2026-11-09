@@ -96,6 +96,25 @@ powershell tests/OrigoMapStories.UiTests/bin/Debug/net10.0/playwright.ps1 show-t
 
 The content server's output is printed with the failure.
 
+## User guide screenshots
+
+The images in `docs/user-guide/img/` are taken by the `UserGuideScreenshots`
+class. It is marked `[Explicit]`, so a normal run skips it: it needs internet
+access for the OpenStreetMap background, and it writes into the repository.
+It creates its own demo content through the API, so the images show a
+made-up story, not the test fixtures. Run it after a change to the UI, check
+the images, and rebuild the guide:
+
+```bash
+npm run build && npm run build-editor
+dotnet build tests/OrigoMapStories.UiTests
+dotnet test tests/OrigoMapStories.UiTests --no-build --filter "FullyQualifiedName~UserGuideScreenshots"
+npm run build-user-guide
+```
+
+`UserGuideTests` (part of the normal run) checks the **?** button and that
+every page and image of the built guide can be fetched.
+
 ## Neutrality check
 
 `node scripts/check-neutral.js` (also run in CI) fails if organisation names,

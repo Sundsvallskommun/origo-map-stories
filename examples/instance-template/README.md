@@ -10,8 +10,11 @@ which product release it runs, its map, theme, editor configuration,
 environment settings and deployment procedure. The product itself is not
 copied here; it is downloaded from a pinned release.
 
+Setting up a new installation? Work through [CHECKLIST.md](CHECKLIST.md).
+
 | Path | Contents |
 |---|---|
+| `CHECKLIST.md` | Everything an installation must configure, to tick off |
 | `product.version` | The product release this installation runs, and its sha256 |
 | `environments/<env>/` | Settings per environment (`instance.env.example`, `server.env.example`) |
 | `site/` | The map's `index.html` and `index.json`, or notes on who owns them |

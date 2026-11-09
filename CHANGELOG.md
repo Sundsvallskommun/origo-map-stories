@@ -6,6 +6,17 @@ project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A user guide in Swedish for readers and editors
+  ([docs/user-guide/](docs/user-guide/README.md)), with screenshots taken by
+  the UI test class `UserGuideScreenshots`.
+- The guide ships as HTML in the release zip (`plugin/user-guide/`), built by
+  `npm run build-user-guide` as part of `npm run build`.
+- A **?** button in the layer panel for logged-in administrators opens the
+  guide in a new tab. The option `userGuideUrl` points it elsewhere, or
+  `false` hides it.
+
 ## [1.0.0] - unreleased
 
 The first release under the name Origo Map Stories. It continues

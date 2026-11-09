@@ -41,6 +41,15 @@ const LayerPanel = function LayerPanel({
     return isAdmin() && (getStatus() === SITE_STATUS.READY || getStatus() === SITE_STATUS.EMPTY);
   }
 
+  // "?" for logged-in admins: opens the user guide in a new tab.
+  function renderHelpButton() {
+    const url = getOptions().userGuideUrl;
+    if (!url || !isAdmin()) return '';
+    const safeUrl = String(url).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    return `<a class="o-lp-help-btn" id="o-lp-help-btn" href="${safeUrl}" target="_blank" rel="noopener"`
+      + ' title="Användarhandbok" aria-label="Användarhandbok (öppnas i ny flik)">?</a>';
+  }
+
   function getHeaderImageStyle() {
     const url = (siteConfig.images && siteConfig.images.headerImage) || getOptions().assets.headerImage;
     return url ? ` style="background-image:url('${url}')"` : '';
@@ -77,6 +86,7 @@ const LayerPanel = function LayerPanel({
         <div class="o-lp-header-title">${getHeaderText(siteConfig)}</div>
         <button class="o-lp-close" id="o-lp-close-btn" type="button" aria-label="Stäng">&times;</button>
         ${canConfigure() ? '<button class="o-lp-settings-btn" id="o-lp-settings-btn" type="button" title="Sajtkonfiguration">&#9881;</button>' : ''}
+        ${renderHelpButton()}
       </div>
       <div class="o-lp-body">
         <ul class="o-lp-list">${sectionHtml}</ul>

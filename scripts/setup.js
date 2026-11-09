@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
 const origo = path.join(root, '..', 'origo');
@@ -24,6 +25,9 @@ for (const file of fs.readdirSync(path.join(root, 'public', 'img'))) {
 
 // Text shown under "Gör så här" when the database can't be reached
 copy('public/gor-sa-har.json', 'plugins/gor-sa-har.json');
+
+// The user guide behind the admin's "?" button
+execFileSync(process.execPath, [path.join(root, 'scripts', 'build-user-guide.js'), '--out', path.join(origo, 'plugins', 'user-guide')], { stdio: 'inherit' });
 
 // Patch origo/tasks/webpack.dev.js to add proxy (idempotent)
 const webpackPath = path.join(origo, 'tasks', 'webpack.dev.js');
