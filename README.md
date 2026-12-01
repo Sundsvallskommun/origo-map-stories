@@ -71,6 +71,7 @@ Open <http://localhost:9966/> for the public map and
 | Document | Contents |
 |---|---|
 | [docs/user-guide/](docs/user-guide/README.md) | User guide for readers and editors (Swedish), also opened by the admin's **?** button |
+| [docs/installation-guide.md](docs/installation-guide.md) | General and detailed installation guide for new, existing and additional Origo Map Stories installations |
 | [docs/configuration.md](docs/configuration.md) | Plugin options, API base resolution, site configuration, editor configuration, theming, server environment variables |
 | [docs/deployment.md](docs/deployment.md) | Standalone and existing-Origo deployments, reverse proxy, CSP, database, backup, smoke checks |
 | [docs/instances.md](docs/instances.md) | Setting up an installation repository that pins a product release |
