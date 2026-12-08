@@ -122,9 +122,9 @@
     "infowindow": "overlay"
   },
   "source": {
-    "example-wfs": {
-      "url": "http://wfs.example.test/geoserver/ows",
-      "workspace": "example"
+    "analysportalnorr-wfs": {
+      "url": "https://geoserver.analysportalnorr.se/geoserver/wfs",
+      "workspace": "GeoVisionVasternorrland"
     }
   },
   "groups": [
@@ -141,16 +141,16 @@
   ],
   "layers": [
     {
-      "name": "example-kommunyta",
-      "id": "example:kommunyta",
-      "title": "Exempel kommunyta",
+      "name": "ledig-industrimark-2026",
+      "id": "GeoVisionVasternorrland:ledig_industrimark_2026__high_coast_invest_via_rvn_",
+      "title": "Ledig industrimark 2026",
       "group": "tema",
       "type": "WFS",
-      "source": "example-wfs",
+      "source": "analysportalnorr-wfs",
       "geometryName": "geom",
       "queryable": false,
       "visible": false,
-      "style": "example-kommunyta"
+      "style": "ledig-industrimark-2026"
     },
     {
       "name": "osm",
@@ -217,7 +217,7 @@
         }
       ]
     ],
-    "example-kommunyta": [
+    "ledig-industrimark-2026": [
       [
         {
           "stroke": {
