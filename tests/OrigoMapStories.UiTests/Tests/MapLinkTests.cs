@@ -503,7 +503,7 @@ public class MapLinkTests : UiTestBase
 
     // ─── Objects in Origo map layers (WFS, mocked) ───────────────────────────
 
-    private const string WfsHost = "http://wfs.example.test/";
+    private const string WfsHost = "https://geoserver.analysportalnorr.se/";
     private static readonly double[] WfsCenter = [645000, 6955000];
 
     /// <summary>
@@ -524,7 +524,7 @@ public class MapLinkTests : UiTestBase
         static string Body(double[][] coords) => JsonSerializer.Serialize(new
         {
             type = "FeatureCollection",
-            features = new[] { new { type = "Feature", id = "kommunyta.1", properties = new { namn = "Testkommun" }, geometry = new { type = "Polygon", coordinates = new[] { coords } } } }
+            features = new[] { new { type = "Feature", id = "industrial-area.1", properties = new { namn = "Testkommun" }, geometry = new { type = "Polygon", coordinates = new[] { coords } } } }
         });
 
         await Page.RouteAsync($"{WfsHost}**", async route =>
@@ -538,28 +538,75 @@ public class MapLinkTests : UiTestBase
         });
     }
 
+    private async Task MockMultiPolygonWfsAsync()
+    {
+        double[][] firstRing =
+        [
+            [WfsCenter[0] - 3000, WfsCenter[1] - 3000], [WfsCenter[0] + 3000, WfsCenter[1] - 3000],
+            [WfsCenter[0] + 3000, WfsCenter[1] + 3000], [WfsCenter[0] - 3000, WfsCenter[1] + 3000],
+            [WfsCenter[0] - 3000, WfsCenter[1] - 3000]
+        ];
+        double[] secondCenter = [WfsCenter[0] + 30000, WfsCenter[1]];
+        double[][] secondRing =
+        [
+            [secondCenter[0] - 3000, secondCenter[1] - 3000], [secondCenter[0] + 3000, secondCenter[1] - 3000],
+            [secondCenter[0] + 3000, secondCenter[1] + 3000], [secondCenter[0] - 3000, secondCenter[1] + 3000],
+            [secondCenter[0] - 3000, secondCenter[1] - 3000]
+        ];
+        var firstRingInMapProjection = await Map.ToMapProjectionAsync(firstRing);
+        var secondRingInMapProjection = await Map.ToMapProjectionAsync(secondRing);
+
+        string Body(double[][] first, double[][] second) => JsonSerializer.Serialize(new
+        {
+            type = "FeatureCollection",
+            features = new[]
+            {
+                new
+                {
+                    type = "Feature",
+                    id = "industrial-area.multipolygon",
+                    properties = new { namn = "Multi-delskommun" },
+                    geometry = new
+                    {
+                        type = "MultiPolygon",
+                        coordinates = new[] { new[] { first }, new[] { second } }
+                    }
+                }
+            }
+        });
+
+        await Page.RouteAsync($"{WfsHost}**", async route =>
+        {
+            var url = Uri.UnescapeDataString(route.Request.Url);
+            var body = url.Contains("srsname=EPSG:3006", StringComparison.OrdinalIgnoreCase)
+                ? Body(firstRing, secondRing)
+                : Body(firstRingInMapProjection, secondRingInMapProjection);
+            await route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = body });
+        });
+    }
+
     [Test]
     public async Task Text_can_be_linked_to_an_object_in_a_wfs_map_layer()
     {
         var requests = new List<string>();
         var text = await OpenBostaderAsync(admin: true);
         await MockExampleWfsAsync(requests);
-        await Map.SetLayerVisibleAsync("example-kommunyta", true);
+        await Map.SetLayerVisibleAsync("ledig-industrimark-2026", true);
         await text.StartEditingAsync();
         await text.SelectLastLineAsync();
 
         await Map.LinkModal.OpenAsync(text);
-        await Expect(Map.LinkModal.LayerSelect.Locator("option[value='example-kommunyta']")).ToHaveTextAsync("Exempel kommunyta");
-        await Map.LinkModal.LayerSelect.SelectOptionAsync("example-kommunyta");
+        await Expect(Map.LinkModal.LayerSelect.Locator("option[value='ledig-industrimark-2026']")).ToHaveTextAsync("Ledig industrimark 2026");
+        await Map.LinkModal.LayerSelect.SelectOptionAsync("ledig-industrimark-2026");
         await Map.LinkModal.ChooseAsync(Map.LinkModal.PickFromLayerButton);
 
         await Map.FitAsync([WfsCenter[0] - 6000, WfsCenter[1] - 6000, WfsCenter[0] + 6000, WfsCenter[1] + 6000]);
-        await WaitForValueAsync(() => Map.LoadedFeatureCountAsync("example-kommunyta"), 1, "mocked WFS feature loaded");
+        await WaitForValueAsync(() => Map.LoadedFeatureCountAsync("ledig-industrimark-2026"), 1, "mocked WFS feature loaded");
         await Map.ClickMapAtAsync(WfsCenter[0], WfsCenter[1]);
 
-        await Expect(text.Status).ToHaveTextAsync("Länkat till objekt kommunyta.1");
-        var link = text.Content.Locator("span[data-feature-id='kommunyta.1']");
-        await Expect(link).ToHaveAttributeAsync("data-layer-name", "example-kommunyta");
+        await Expect(text.Status).ToHaveTextAsync("Länkat till objekt industrial-area.1");
+        var link = text.Content.Locator("span[data-feature-id='industrial-area.1']");
+        await Expect(link).ToHaveAttributeAsync("data-layer-name", "ledig-industrimark-2026");
         Assert.That(requests, Has.Some.Contains("request=GetFeature"));
     }
 
@@ -568,26 +615,73 @@ public class MapLinkTests : UiTestBase
     {
         var text = await OpenBostaderAsync(admin: true);
         await MockExampleWfsAsync();
-        await Map.SetLayerVisibleAsync("example-kommunyta", true);
+        await Map.SetLayerVisibleAsync("ledig-industrimark-2026", true);
         await text.StartEditingAsync();
         await text.SelectLastLineAsync();
         await Map.LinkModal.OpenAsync(text);
-        await Map.LinkModal.LayerSelect.SelectOptionAsync("example-kommunyta");
+        await Map.LinkModal.LayerSelect.SelectOptionAsync("ledig-industrimark-2026");
         await Map.LinkModal.ChooseAsync(Map.LinkModal.PickFromLayerButton);
         await Map.FitAsync([WfsCenter[0] - 6000, WfsCenter[1] - 6000, WfsCenter[0] + 6000, WfsCenter[1] + 6000]);
-        await WaitForValueAsync(() => Map.LoadedFeatureCountAsync("example-kommunyta"), 1, "mocked WFS feature loaded");
+        await WaitForValueAsync(() => Map.LoadedFeatureCountAsync("ledig-industrimark-2026"), 1, "mocked WFS feature loaded");
         await Map.ClickMapAtAsync(WfsCenter[0], WfsCenter[1]);
-        await Expect(text.Status).ToHaveTextAsync("Länkat till objekt kommunyta.1");
+        await Expect(text.Status).ToHaveTextAsync("Länkat till objekt industrial-area.1");
         await text.SaveAsync();
 
         await Map.SetViewAsync(580000, 6880000, 2);
-        await Map.SetLayerVisibleAsync("example-kommunyta", false);
-        await text.Content.Locator("span[data-feature-id='kommunyta.1']").ClickAsync();
+        await Map.SetLayerVisibleAsync("ledig-industrimark-2026", false);
+        await text.Content.Locator("span[data-feature-id='industrial-area.1']").ClickAsync();
 
         await WaitForValueAsync(async () => { var v = await Map.ViewAsync(); return Inside(v.X, v.Y, WfsCenter, 3000); }, true,
             "map should be centred on the WFS object");
-        Assert.That(await Map.IsLayerVisibleAsync("example-kommunyta"), Is.True, "the layer is turned on again");
+        Assert.That(await Map.IsLayerVisibleAsync("ledig-industrimark-2026"), Is.True, "the layer is turned on again");
         Assert.That(await Map.HighlightCountAsync(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task A_multipolygon_link_covers_and_highlights_all_parts_of_one_object()
+    {
+        var text = await OpenBostaderAsync(admin: true);
+        await MockMultiPolygonWfsAsync();
+        await Map.SetLayerVisibleAsync("ledig-industrimark-2026", true);
+        await text.StartEditingAsync();
+        await text.SelectLastLineAsync();
+        await Map.LinkModal.OpenAsync(text);
+        await Map.LinkModal.LayerSelect.SelectOptionAsync("ledig-industrimark-2026");
+        await Map.LinkModal.ChooseAsync(Map.LinkModal.PickFromLayerButton);
+        var secondCenter = new[] { WfsCenter[0] + 30000, WfsCenter[1] };
+        await Map.FitAsync([WfsCenter[0] - 6000, WfsCenter[1] - 6000, secondCenter[0] + 6000, secondCenter[1] + 6000]);
+        await WaitForValueAsync(() => Map.LoadedFeatureCountAsync("ledig-industrimark-2026"), 1, "mocked multipolygon loaded");
+        await Map.ClickMapAtAsync(WfsCenter[0], WfsCenter[1]);
+
+        await Expect(text.Status).ToHaveTextAsync("Länkat till objekt industrial-area.multipolygon");
+        var link = text.Content.Locator("span[data-feature-id='industrial-area.multipolygon']");
+        var storedExtent = await link.GetAttributeAsync("data-extent");
+        Assert.That(storedExtent, Is.Not.Null);
+        Assert.That(await Map.MapExtentContainsAsync(storedExtent!, WfsCenter[0], WfsCenter[1]), Is.True,
+            "the stored extent contains the first polygon");
+        Assert.That(await Map.MapExtentContainsAsync(storedExtent!, secondCenter[0], secondCenter[1]), Is.True,
+            "the stored extent contains the second polygon");
+        await text.SaveAsync();
+
+        await Map.SetViewAsync(580000, 6880000, 2);
+        await Map.SetLayerVisibleAsync("ledig-industrimark-2026", false);
+        await link.ClickAsync();
+
+        await Expect(link).ToHaveClassAsync(ActiveLink);
+        await WaitForValueAsync(() => Map.HighlightCountAsync(), 1, "multipolygon highlighted as one linked feature");
+        var geometry = await Page.EvaluateAsync<JsonElement>(
+            @"() => {
+                const layer = origo.api().getMap().getLayers().getArray()
+                    .find(l => typeof l.getZIndex === 'function' && l.getZIndex() === 10000);
+                const geom = layer.getSource().getFeatures()[0].getGeometry();
+                return { type: geom.getType(), polygons: geom.getPolygons().length };
+            }");
+        Assert.That(geometry.GetProperty("type").GetString(), Is.EqualTo("MultiPolygon"));
+        Assert.That(geometry.GetProperty("polygons").GetInt32(), Is.EqualTo(2));
+
+        await Map.FitAsync([WfsCenter[0] - 6000, WfsCenter[1] - 6000, secondCenter[0] + 6000, secondCenter[1] + 6000]);
+        await Map.ClickMapAtAsync(secondCenter[0], secondCenter[1]);
+        await Expect(link).ToHaveClassAsync(ActiveLink);
     }
 
     [Test]

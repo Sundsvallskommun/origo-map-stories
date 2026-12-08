@@ -49,6 +49,8 @@ const ALLOWED_FILES = [
   'scripts/build-release.js',
   'scripts/check-neutral.js',
   'tests/OrigoMapStories.UiTests/Infrastructure/TestServer.cs',
+  // External WFS integration fixture for issue 13.
+  'tests/OrigoMapStories.UiTests/Fixtures/site/index.json',
   'tests/**/LegacyCompatibilityTests.cs',
   'tests/**/Fixtures/site/legacy.html',
   'tests/**/ExportImportTests.cs',
